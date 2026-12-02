@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cập nhật thâm niên công tác ngoài EVN | HRMS3</title>
+<style>
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#162847;background:#f3f6fb;font-size:14px;--blue:#164397;--ink:#162847;--muted:#526482;--line:#dde5ef;--white:#fff;--light:#edf5ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #558df8;outline-offset:3px}
+.topbar{min-height:65px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px clamp(20px,3vw,44px)}
+.breadcrumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.breadcrumb strong{color:var(--ink);font-weight:600}
+.account{display:flex;align-items:center;gap:9px;color:var(--muted);white-space:nowrap;font-size:12px}
+.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e8f1ff;color:#1555af;font-weight:700}
+main{width:min(100%,1400px);margin:auto;padding:33px clamp(20px,3vw,44px) 48px}
+.page-head{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-bottom:23px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.4vw,34px);line-height:1.23;letter-spacing:-.65px;margin-bottom:8px}
+.subtitle{color:var(--muted);line-height:1.55}
+.demo{padding:5px 10px;border:1px solid #c8d9f1;background:#e9f2ff;color:#234c87;white-space:nowrap;border-radius:6px;font-size:12px;font-weight:600;margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(266px,.47fr);gap:20px;align-items:start}
+.stack{display:grid;gap:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 5px #142e5210;min-width:0}
+.card-head{padding:19px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font-size:17px;line-height:1.35}
+.status{display:inline-flex;gap:6px;align-items:center;background:#edf1f6;color:#425574;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650;white-space:nowrap}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.pending{color:#82520b;background:#fff0ce}
+.form-content{display:grid;gap:17px;padding:21px 23px 23px}
+fieldset{padding:0;margin:0;border:0;min-width:0;display:grid;gap:17px}
+legend{padding:0;margin-bottom:9px}
+legend,label,.field-title{font-weight:650}
+.required{color:#b72435}
+.duration{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit-field{display:flex;align-items:center;border:1px solid #bdcbe0;border-radius:7px;overflow:hidden;min-width:0}
+.unit-field:focus-within{outline:2px solid #558df8;outline-offset:1px}
+.unit-field input{width:100%;min-width:0;border:0;padding:10px 12px;background:transparent;color:var(--ink);outline:none}
+.unit-field label{background:#f4f7fb;border-left:1px solid #d7e1ef;color:#425574;padding:10px 13px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+textarea{width:100%;display:block;resize:vertical;min-height:88px;margin-top:8px;padding:10px 12px;border:1px solid #bdcbe0;border-radius:7px;background:#fff;color:var(--ink);line-height:1.45}
+textarea::placeholder,input::placeholder{color:#647795}
+input:disabled,textarea:disabled{opacity:1;color:#203652}
+textarea:disabled,.unit-field:has(input:disabled){background:#f5f7fb}
+.filepicker{display:flex;align-items:center;gap:12px;margin-top:8px;padding:11px;border:1px dashed #a6bbd7;border-radius:8px;background:#f8fbff}
+.filepicker input{position:absolute;width:1px;height:1px;opacity:0}
+.pick{flex:none;border:1px solid #c4d5ed;border-radius:6px;color:#1857b2;background:#fff;cursor:pointer;padding:7px 9px;font-size:13px}
+.filepicker input:focus-visible + .pick{outline:3px solid #558df8;outline-offset:3px}
+.filepicker .hint{margin:0}
+.file-item{margin-top:8px;display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.file-item a{color:#1757b4;overflow-wrap:anywhere}
+.file-item button{background:none;border:0;color:#a32635;font-weight:650;padding:4px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 23px;border-top:1px solid var(--line);background:#f9fbfe;border-radius:0 0 13px 13px}
+.actions .hint{margin:0}
+.buttons{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid #bfcee2;border-radius:7px;min-height:38px;padding:7px 13px;font-weight:650;background:white;color:#25446d}
+.btn:hover{background:#edf4ff}
+.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+.primary:hover{border-color:#113579;background:#113579}
+.notice{padding:11px 13px;border-radius:7px;background:#fff4db;color:#674207;line-height:1.45}
+.error{margin-top:6px;color:#a62131;font-size:13px;line-height:1.45}
+.side-card{padding:17px 18px}
+.side-card h2{margin-bottom:12px}
+.info{background:#edf5ff;border-color:#cbdef7}
+.info h2{display:flex;align-items:center;gap:9px}
+.info-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d3e6ff;color:#124ca3;font-size:13px}
+.info ol{padding-left:20px;margin:0;color:#3b5274;line-height:1.52}
+.info li+li{margin-top:7px}
+.example{margin-top:12px;padding:9px 11px;border-radius:7px;background:#fff;color:#25446d;font-size:13px;line-height:1.45}
+.official dl{margin:0}
+.official dl div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:9px 0;color:var(--muted);font-size:13px;line-height:1.35}
+.official dd{margin:0;font-weight:700;color:var(--ink);white-space:nowrap}
+.official dl div:last-child{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-weight:650}
+.official dl div:last-child dd{color:#1759b9}
+.progress{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.progress li{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;line-height:1.4}
+.progress strong{font-weight:650}
+.progress [aria-current="step"]{color:#184f9e}
+.progress [aria-current="step"] strong{font-weight:750}
+.dot{display:grid;place-items:center;background:#eef2f7;color:#4a5e7a;border-radius:50%;width:22px;height:22px;flex:none;font-size:11px;font-weight:700}
+[aria-current="step"] .dot{background:#dceaff;color:#174fa4}
+dialog{border:1px solid var(--line);border-radius:14px;width:min(440px,calc(100% - 32px));color:var(--ink);padding:22px;box-shadow:0 16px 60px #142e5240}
+dialog::backdrop{background:#0b1c39a0}
+dialog p{color:var(--muted);line-height:1.5;margin:11px 0}
+dialog .buttons{justify-content:end;margin-top:19px}
+.toast{position:fixed;bottom:20px;right:22px;z-index:2;background:#163153;color:#fff;border-radius:8px;box-shadow:0 8px 25px #17305238;padding:12px 15px;max-width:calc(100vw - 44px)}
+.toast:empty{padding:0;box-shadow:none}
+@media(max-width:1080px){.actions{align-items:start;flex-direction:column}.buttons{justify-content:end;width:100%}}
+@media(max-width:850px){.topbar{min-height:55px}main{padding-top:24px}}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.layout>*,.stack{width:100%}.stack{display:contents}.info{order:0}.edit-card{order:1}.official{order:2}.workflow{order:3}.page-head{flex-wrap:wrap}.topbar{gap:8px}.breadcrumb{gap:2px 7px;flex-wrap:wrap}.breadcrumb strong{white-space:nowrap}.card-head,.form-content,.actions{padding-left:15px;padding-right:15px}}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .15s}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="breadcrumb" aria-label="Vị trí hiện tại">
+    <span>Nghỉ phép</span><b aria-hidden="true">&gt;</b><strong aria-current="page">Thâm niên ngoài EVN</strong>
+  </nav>
+  <div class="account"><span class="avatar" aria-hidden="true">NLĐ</span><span>Người lao động</span></div>
+</header>
+
+<main>
+  <header class="page-head">
+    <div>
+      <h1>Cập nhật thâm niên công tác ngoài EVN</h1>
+      <p class="subtitle">Khai báo thời gian công tác ngoài EVN để TCNS xác nhận phục vụ tính thâm niên nghỉ phép.</p>
+    </div>
+    <span class="demo">Dữ liệu mẫu</span>
+  </header>
+
+  <div class="layout">
+    <section class="card edit-card" aria-labelledby="form-title">
+      <div class="card-head">
+        <h2 id="form-title">Thông tin khai báo</h2>
+        <span class="status" id="status" aria-live="polite">Chưa gửi</span>
+      </div>
+      <form id="declaration">
+        <div class="form-content">
+          <p class="notice" id="pending" hidden>Thông tin đã được gửi đến TCNS (vai trò Quản lý hồ sơ). Thời gian khai báo sẽ được cập nhật vào hồ sơ chính thức sau khi TCNS xác nhận.</p>
+          <fieldset id="fields">
+            <legend>Tổng thời gian thâm niên ngoài EVN <span class="required" aria-hidden="true">*</span></legend>
+            <div>
+              <div class="duration">
+                <div class="unit-field">
+                  <input id="years" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required aria-describedby="duration-hint duration-error">
+                  <label for="years">Năm</label>
+                </div>
+                <div class="unit-field">
+                  <input id="months" type="number" inputmode="numeric" min="0" max="11" step="1" placeholder="0" required aria-describedby="duration-hint duration-error">
+                  <label for="months">Tháng</label>
+                </div>
+              </div>
+              <p class="hint" id="duration-hint">Nhập số nguyên. Số tháng từ 0 đến 11. Nhập 0 nếu không có năm hoặc tháng lẻ.</p>
+              <p class="error" id="duration-error" role="alert" hidden></p>
+            </div>
+            <div>
+              <label for="details">Diễn giải</label>
+              <textarea id="details" placeholder="Ví dụ: Thời gian làm việc tại đơn vị ngoài EVN và căn cứ tính thời gian đề nghị ghi nhận."></textarea>
+            </div>
+            <div id="attachment" role="group" aria-labelledby="attachment-title">
+              <span class="field-title" id="attachment-title">File minh chứng đính kèm</span>
+              <div class="filepicker" id="picker">
+                <input id="evidence" type="file">
+                <label class="pick" for="evidence">＋ Chọn tệp</label>
+                <span class="hint">Đính kèm tài liệu làm căn cứ xác nhận</span>
+              </div>
+              <div class="file-item" id="file-item" hidden>
+                <a id="file-link" download></a>
+                <button type="button" id="remove" aria-label="Gỡ tệp minh chứng">Gỡ tệp</button>
+              </div>
+              <p class="hint" id="no-file" hidden>Chưa có tệp minh chứng.</p>
+            </div>
+          </fieldset>
+        </div>
+        <div class="actions" id="actions">
+          <p class="hint"><span class="required">*</span> Thông tin bắt buộc</p>
+          <div class="buttons">
+            <button type="button" class="btn" id="restore-draft" hidden>Khôi phục bản nháp</button>
+            <button type="button" class="btn" id="draft">Lưu nháp</button>
+            <button type="submit" class="btn primary">Gửi xác nhận <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="stack" aria-label="Hướng dẫn và thông tin hồ sơ">
+      <section class="card side-card info" aria-labelledby="guide-title">
+        <h2 id="guide-title"><span class="info-icon" aria-hidden="true">i</span> Hướng dẫn kê khai</h2>
+        <ol>
+          <li>Đối chiếu hồ sơ, minh chứng để xác định các khoảng thời gian công tác ngoài EVN đủ điều kiện tính thâm niên nghỉ phép.</li>
+          <li>Cộng các khoảng thời gian đủ điều kiện, sau đó quy đổi tổng thời gian ra năm và tháng để nhập.</li>
+        </ol>
+        <p class="example"><strong>Ví dụ</strong> &nbsp; 1 năm 8 tháng + 10 tháng = 2 năm 6 tháng.</p>
+      </section>
+
+      <section class="card side-card official" aria-labelledby="official-title">
+        <h2 id="official-title">Theo hồ sơ chính thức</h2>
+        <dl>
+          <div><dt>Thâm niên trong EVN</dt><dd>8 năm 4 tháng</dd></div>
+          <div><dt>Thâm niên ngoài EVN đã xác nhận</dt><dd>0 năm 0 tháng</dd></div>
+          <div><dt>Tổng thâm niên tính nghỉ phép</dt><dd>8 năm 4 tháng</dd></div>
+        </dl>
+        <p class="hint">Thời gian trong EVN được tổng hợp từ các quá trình làm việc trong hồ sơ nhân sự.</p>
+      </section>
+
+      <section class="card side-card workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">Quy trình xác nhận</h2>
+        <ol class="progress">
+          <li id="step-input" aria-current="step"><span class="dot" aria-hidden="true">1</span><strong>NLĐ khai báo và gửi xác nhận</strong></li>
+          <li id="step-review"><span class="dot" aria-hidden="true">2</span><strong>TCNS xác nhận vào hồ sơ chính thức</strong></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<dialog id="confirmation" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Gửi thông tin để TCNS xác nhận</h2>
+  <p id="dialog-summary"></p>
+  <p>TCNS (vai trò Quản lý hồ sơ) sẽ xem xét trước khi xác nhận vào hồ sơ chính thức.</p>
+  <form method="dialog" class="buttons">
+    <button class="btn" value="cancel" autofocus>Quay lại</button>
+    <button class="btn primary" value="send">Gửi xác nhận</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const form = document.getElementById('declaration');
+const years = document.getElementById('years');
+const months = document.getElementById('months');
+const details = document.getElementById('details');
+const evidence = document.getElementById('evidence');
+const statusLabel = document.getElementById('status');
+const dialog = document.getElementById('confirmation');
+const durationError = document.getElementById('duration-error');
+const fileItem = document.getElementById('file-item');
+const fileLink = document.getElementById('file-link');
+const toast = document.getElementById('toast');
+const restoreDraft = document.getElementById('restore-draft');
+
+let selectedFile = null;
+let fileUrl = '';
+let draft = null;
+let submitted = false;
+let toastTimer;
+
+function updateDraftStatus() {
+  if (submitted) return;
+  const matchesDraft = draft && draft.years === years.value && draft.months === months.value &&
+    draft.details === details.value && draft.file === selectedFile;
+  restoreDraft.hidden = !draft || matchesDraft;
+  statusLabel.textContent = matchesDraft ? 'Đã lưu nháp' : draft ? 'Có thay đổi chưa lưu' : 'Chưa gửi';
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.textContent = ''; }, 4200);
+}
+
+function displayFile(file) {
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  selectedFile = file;
+  fileUrl = file ? URL.createObjectURL(file) : '';
+  fileItem.hidden = !file;
+  if (file) {
+    fileLink.href = fileUrl;
+    fileLink.download = file.name;
+    fileLink.textContent = file.name;
+  } else {
+    fileLink.removeAttribute('href');
+    fileLink.textContent = '';
+  }
+  updateDraftStatus();
+}
+
+function showDurationError(message) {
+  durationError.textContent = message;
+  durationError.hidden = !message;
+  months.setAttribute('aria-invalid', String(Boolean(message)));
+}
+
+form.addEventListener('input', (event) => {
+  if (event.target === years || event.target === months) showDurationError('');
+  updateDraftStatus();
+});
+
+evidence.addEventListener('change', () => {
+  if (evidence.files.length) displayFile(evidence.files[0]);
+});
+
+document.getElementById('remove').addEventListener('click', () => {
+  evidence.value = '';
+  displayFile(null);
+  evidence.focus();
+});
+
+document.getElementById('draft').addEventListener('click', () => {
+  draft = { years: years.value, months: months.value, details: details.value, file: selectedFile };
+  updateDraftStatus();
+  showToast('Đã lưu nháp trong phiên mô phỏng này.');
+});
+
+restoreDraft.addEventListener('click', () => {
+  if (!draft) return;
+  years.value = draft.years;
+  months.value = draft.months;
+  details.value = draft.details;
+  evidence.value = '';
+  displayFile(draft.file);
+  showDurationError('');
+  document.getElementById('draft').focus();
+  showToast('Đã khôi phục bản nháp.');
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (submitted) return;
+  if (years.valueAsNumber === 0 && months.valueAsNumber === 0) {
+    showDurationError('Nhập tổng thời gian lớn hơn 0 tháng.');
+    months.focus();
+    return;
+  }
+  document.getElementById('dialog-summary').textContent =
+    'Thời gian đề nghị xác nhận: ' + years.valueAsNumber + ' năm ' + months.valueAsNumber + ' tháng.';
+  dialog.returnValue = '';
+  dialog.showModal();
+});
+
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue !== 'send' || submitted) return;
+  submitted = true;
+  statusLabel.textContent = 'Chờ TCNS xác nhận';
+  statusLabel.classList.add('pending');
+  document.getElementById('pending').hidden = false;
+  document.getElementById('fields').disabled = true;
+  document.getElementById('remove').hidden = true;
+  document.getElementById('picker').hidden = true;
+  document.getElementById('no-file').hidden = Boolean(selectedFile);
+  document.getElementById('actions').hidden = true;
+  document.getElementById('step-input').removeAttribute('aria-current');
+  document.getElementById('step-review').setAttribute('aria-current', 'step');
+  statusLabel.tabIndex = -1;
+  statusLabel.focus();
+  showToast('Đã mô phỏng gửi thông tin để TCNS xác nhận.');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Xác nhận thâm niên công tác ngoài EVN | HRMS3</title>
+<style>
+:root {
+  font-family:"Segoe UI",Arial,sans-serif;
+  color:#162847; background:#f3f6fb; font-size:14px;
+  --blue:#164397; --blue-hover:#113579; --ink:#162847;
+  --muted:#526482; --line:#dce5f1; --pale:#edf4ff;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,dl,dd { margin:0 }
+[hidden] { display:none!important }
+button,input,select { font:inherit }
+button,summary,select { cursor:pointer }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, .scroll:focus-visible {
+  outline:3px solid #578cf0; outline-offset:2px;
+}
+button:disabled { cursor:default; opacity:.6 }
+.topbar { background:#fff; border-bottom:1px solid var(--line) }
+.top-inner,main { max-width:1470px; margin:auto; padding-inline:clamp(16px,3vw,44px) }
+.top-inner { min-height:64px; display:flex; justify-content:space-between; align-items:center; gap:12px }
+nav { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; color:var(--muted); font-size:13px }
+nav strong { color:var(--ink) }
+.role { display:flex; gap:9px; align-items:center; color:#344c70; font-size:13px; font-weight:650; white-space:nowrap }
+.avatar { display:grid; place-items:center; border-radius:50%; color:var(--blue); background:#e5efff; width:35px; height:35px; font-size:10px }
+main { padding-block:32px 48px }
+.page-head { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:24px }
+h1 { font-size:clamp(22px,2.6vw,33px); line-height:1.24; letter-spacing:-.45px }
+.subtitle,.help { color:var(--muted); line-height:1.5 }
+.subtitle { margin-top:8px }
+.demo { flex:none; white-space:nowrap; margin-top:4px; padding:5px 9px; border:1px solid #cbdaf0; border-radius:6px; background:#eaf2ff; color:#244e88; font-size:12px; font-weight:650 }
+.workspace { background:#fff; border:1px solid var(--line); border-radius:13px; box-shadow:0 2px 5px #142e5210 }
+.tabs { display:flex; flex-wrap:wrap; gap:0 22px; border-bottom:1px solid var(--line); padding:0 22px }
+[role=tab] { display:flex; gap:7px; align-items:center; padding:15px 3px 12px; background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); font-weight:650 }
+[role=tab][aria-selected=true] { color:var(--blue); border-color:var(--blue) }
+.count { border-radius:20px; padding:2px 7px; background:#eaf1ff; color:#214d94; font-size:12px; min-width:22px; text-align:center }
+.panel { padding:21px 22px }
+.panel-head { display:flex; align-items:start; justify-content:space-between; gap:15px; flex-wrap:wrap; margin-bottom:15px }
+h2 { font-size:18px; line-height:1.35 }
+.help { font-size:13px; margin-top:5px }
+.controls { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:15px }
+.field { display:grid; gap:5px; color:#354d70; font-size:12px; font-weight:650 }
+.field input,.field select,td select { min-height:38px; border:1px solid #bacbe2; border-radius:7px; padding:7px 10px; background:#fff; color:var(--ink); font-size:14px; font-weight:400; max-width:100% }
+.field input[type=search] { width:260px }
+.field input[type=search]::placeholder { color:#687b96 }
+.date { display:flex; gap:7px; align-items:center; position:relative }
+.date input[type=text] { width:112px }
+.date input[type=date] { width:39px; min-width:39px; height:38px; padding:0; color:transparent; position:absolute; left:119px; opacity:0; cursor:pointer }
+.date input[type=date]::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:auto; height:auto; cursor:pointer }
+.date-button { display:grid; width:39px; min-height:38px; place-items:center; background:#f5f8ff; border:1px solid #bacbe2; border-radius:7px; color:var(--blue); pointer-events:none }
+.date:has(input[type=date]:focus-visible) .date-button { outline:3px solid #578cf0; outline-offset:2px }
+.calendar-icon { display:block; width:16px; height:15px; border:1.5px solid currentColor; border-radius:3px; position:relative }
+.calendar-icon:before { content:""; position:absolute; top:3px; left:0; right:0; border-top:1px solid currentColor }
+.calendar-icon:after { content:""; position:absolute; width:2px; height:4px; background:currentColor; top:-3px; left:3px; box-shadow:6px 0 currentColor }
+.error { color:#a62131; margin:-7px 0 13px; font-size:13px }
+.scroll { overflow:auto; border:1px solid var(--line); border-radius:9px }
+table { border-collapse:collapse; width:100%; min-width:820px; text-align:left }
+#summary-table { min-width:1270px }
+#history-dialog { width:min(880px,calc(100% - 24px)) }
+#history-table { min-width:650px }
+.history-scroll { margin-top:10px }
+#history-table tfoot th,#history-table tfoot td { background:var(--pale); border-top:1px solid var(--line); border-bottom:0; color:var(--blue); font-weight:750 }
+#history-table tfoot td { text-align:center }
+.history-link { background:transparent; border:0; border-radius:4px; color:var(--blue); font-weight:700; padding:7px 9px; text-decoration:underline; text-underline-offset:2px }
+.history-link:hover { background:var(--pale) }
+th,td { padding:12px 13px; border-bottom:1px solid #e6edf6; vertical-align:middle; line-height:1.4 }
+th { background:#f3f7fd; color:#365073; font-size:12px; font-weight:700 }
+tbody tr:nth-child(even) { background:#f9fbfe }
+tbody tr:hover { background:#f1f6ff }
+tbody tr:last-child td { border-bottom:0 }
+td { font-size:13px }
+th.num,td.num { text-align:center }
+th:last-child,td:last-child { text-align:right }
+.duration { white-space:nowrap; font-variant-numeric:tabular-nums }
+td.total { color:var(--blue); font-weight:750 }
+td.method { min-width:162px }
+td.method select { width:100%; min-height:35px; padding-inline:7px; font-size:13px }
+.name { display:block; font-weight:700; color:var(--ink) }
+.code { display:block; color:var(--muted); margin-top:2px; font-size:12px }
+.badge { display:inline-flex; align-items:center; gap:6px; color:#795015; background:#fff0d2; padding:4px 8px; border-radius:18px; white-space:nowrap; font-size:12px; font-weight:650 }
+.badge::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor }
+.btn { min-height:37px; padding:7px 12px; border:1px solid #bacbe2; border-radius:7px; background:#fff; color:#27466e; font-weight:650; white-space:nowrap }
+.btn:hover { background:#eef4ff }
+.btn.primary { color:#fff; border-color:var(--blue); background:var(--blue) }
+.btn.primary:hover { border-color:var(--blue-hover); background:var(--blue-hover) }
+.btn.review { color:var(--blue); border-color:#c3d4ee; background:#f1f6ff }
+.btn.review:hover { background:#e4eeff }
+td.empty { padding:25px 12px; color:var(--muted); text-align:center }
+.foot { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px; color:var(--muted); font-size:12px }
+.guide { margin-top:18px; border:1px solid #cddff8; border-radius:8px; padding:11px 13px; color:#244d90; background:#f0f6ff }
+.guide summary { font-weight:700 }
+.guide p { margin:8px 0 0; color:#344e76; line-height:1.52 }
+dialog { border:1px solid var(--line); border-radius:13px; padding:0; color:var(--ink); width:min(670px,calc(100% - 24px)); max-height:calc(100% - 30px); box-shadow:0 18px 70px #142e5240 }
+dialog::backdrop { background:#13274499 }
+.dialog-head,.dialog-content,.dialog-actions { padding:17px 21px }
+.dialog-head { display:flex; justify-content:space-between; align-items:start; gap:12px; border-bottom:1px solid var(--line) }
+.dialog-actions { display:flex; justify-content:end; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line); background:#f8faff }
+.close { font-size:19px; width:35px; height:35px; padding:0; min-height:0; line-height:1 }
+.identity { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; background:#f3f7fd; border:1px solid var(--line); border-radius:8px; padding:11px 13px }
+.identity dt,.compare dt { font-size:12px; color:var(--muted); margin-bottom:4px }
+.identity dd { font-weight:650 }
+.compare { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:13px 0 }
+.compare div { border:1px solid var(--line); border-radius:8px; padding:10px 12px }
+.compare div:last-child { background:var(--pale); border-color:#ccdefb }
+.compare dd { font-size:17px; font-weight:750; color:var(--blue) }
+.detail-field { margin-top:13px }
+.detail-field h3 { font-size:13px; margin-bottom:5px }
+.detail-field p { line-height:1.48; color:#354e75; overflow-wrap:anywhere }
+.evidence { display:inline-block; color:var(--blue); overflow-wrap:anywhere; margin-bottom:5px }
+.evidence-preview { margin-top:8px; color:#344c71; font-size:13px }
+.evidence-preview p { white-space:pre-wrap; margin-top:7px; padding:8px 10px; background:#f5f7fb; border-radius:6px }
+.confirm-box { margin-top:14px; border:1px solid #cddff8; background:#eef5ff; padding:10px 12px; border-radius:8px }
+.confirm-box p { color:#2c4978; line-height:1.5 }
+.toast { position:fixed; bottom:20px; right:20px; max-width:calc(100vw - 40px); background:#16365f; color:#fff; border-radius:8px; box-shadow:0 8px 25px #17305238; padding:11px 14px; line-height:1.4 }
+.toast:empty { padding:0; box-shadow:none }
+@media(max-width:720px) {
+  .top-inner { min-height:55px }
+  .role>span:last-child { display:none }
+  main { padding-top:21px }
+  .page-head { flex-wrap:wrap; margin-bottom:16px }
+  .tabs,.panel { padding-inline:12px }
+  .tabs { gap:0 15px }
+  [role=tab] { padding-block:11px 8px }
+  .field input[type=search] { width:min(260px,calc(100vw - 60px)) }
+}
+@media(max-width:430px) {
+  .identity { grid-template-columns:1fr 1fr }
+  .identity div:last-child { grid-column:1/-1 }
+  .dialog-head,.dialog-content,.dialog-actions { padding-inline:12px }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <nav aria-label="Vị trí hiện tại">
+      <span>Hồ sơ</span><span aria-hidden="true">&gt;</span>
+      <strong aria-current="page">Xác nhận thông tin thâm niên</strong>
+    </nav>
+    <div class="role"><span class="avatar" aria-hidden="true">TCNS</span><span>Quản lý hồ sơ</span></div>
+  </div>
+</header>
+<main>
+  <header class="page-head">
+    <div>
+      <h1>Xác nhận thâm niên công tác ngoài EVN</h1>
+      <p class="subtitle">Rà soát khai báo của người lao động và tổng hợp thâm niên tính nghỉ phép của đơn vị.</p>
+    </div>
+    <span class="demo">Dữ liệu mẫu</span>
+  </header>
+
+  <div class="workspace">
+    <div class="tabs" role="tablist" aria-label="Chức năng thâm niên">
+      <button id="pending-tab" type="button" role="tab" aria-selected="true" aria-controls="pending-panel">Chờ xác nhận <span class="count" id="pending-count"></span></button>
+      <button id="summary-tab" type="button" role="tab" aria-selected="false" aria-controls="summary-panel" tabindex="-1">Tổng hợp thâm niên nghỉ phép</button>
+    </div>
+
+    <section class="panel" id="pending-panel" role="tabpanel" aria-labelledby="pending-tab">
+      <div class="panel-head">
+        <div>
+          <h2>Danh sách người lao động chờ xác nhận</h2>
+          <p class="help">Mở từng khai báo để đối chiếu thời gian, diễn giải và tệp minh chứng.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="field" for="pending-search">Tìm người lao động
+          <input id="pending-search" type="search" placeholder="Nhập họ tên hoặc mã nhân viên">
+        </label>
+        <label class="field" for="pending-department">Phòng ban
+          <select id="pending-department"><option value="">Tất cả phòng ban</option></select>
+        </label>
+      </div>
+
+      <div class="scroll" tabindex="0" role="region" aria-label="Bảng khai báo chờ xác nhận">
+        <table aria-label="Khai báo thâm niên chờ xác nhận">
+          <thead>
+            <tr><th scope="col">Họ và tên</th><th scope="col">Phòng ban</th>
+              <th scope="col" class="num">Thâm niên ngoài EVN khai báo</th>
+              <th scope="col">Ngày gửi</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
+          </thead>
+          <tbody id="pending-rows"></tbody>
+        </table>
+      </div>
+      <div class="foot"><span id="pending-result" aria-live="polite"></span></div>
+
+      <details class="guide">
+        <summary>Hướng dẫn xác minh kê khai thời gian công tác ngoài EVN</summary>
+        <p>Đối chiếu hồ sơ, minh chứng để xác định các khoảng công tác đủ điều kiện. Cộng thời gian đủ điều kiện và quy đổi thành năm, tháng. Ví dụ, 1 năm 8 tháng cộng 10 tháng bằng 2 năm 6 tháng.</p>
+      </details>
+    </section>
+
+    <section class="panel" id="summary-panel" role="tabpanel" aria-labelledby="summary-tab" hidden>
+      <div class="panel-head">
+        <div>
+          <h2>Bảng tổng hợp thâm niên tính nghỉ phép</h2>
+          <p class="help">Tổng thâm niên bằng thời gian trong EVN theo cách tính được chọn cộng thời gian ngoài EVN đã xác nhận.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="as-of">Tính đến ngày</label>
+          <div class="date">
+            <input id="as-of" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="date-error" maxlength="10" value="01/12/2026">
+            <input id="date-picker" type="date" min="0001-01-01" max="9999-12-31" aria-label="Chọn ngày tính thâm niên trên lịch" value="2026-12-01">
+            <span class="date-button" aria-hidden="true"><span class="calendar-icon"></span></span>
+          </div>
+        </div>
+        <label class="field" for="summary-search">Tìm người lao động
+          <input id="summary-search" type="search" placeholder="Nhập họ tên hoặc mã nhân viên">
+        </label>
+        <label class="field" for="summary-department">Phòng ban
+          <select id="summary-department"><option value="">Tất cả phòng ban</option></select>
+        </label>
+        <button type="button" class="btn primary" id="export-summary" disabled>Xuất Excel</button>
+      </div>
+      <p class="error" id="date-error" role="alert" hidden>Nhập ngày hợp lệ theo định dạng dd/mm/yyyy. Bảng đang hiển thị theo lần chọn hợp lệ gần nhất.</p>
+
+      <div class="scroll" tabindex="0" role="region" aria-label="Bảng tổng hợp thâm niên tính nghỉ phép">
+        <table id="summary-table" aria-label="Tổng hợp thâm niên tính nghỉ phép">
+          <thead>
+            <tr><th scope="col">Họ và tên</th><th scope="col">Phòng ban</th>
+              <th scope="col" class="num duration">Ngày vào ngành</th>
+              <th scope="col" class="num duration">Xem QTCT</th>
+              <th scope="col" class="num">Thâm niên trong EVN<br>Theo quá trình làm việc</th>
+              <th scope="col" class="num">Thâm niên trong EVN<br>Theo ngày vào ngành</th>
+              <th scope="col" class="num">Thâm niên ngoài EVN<br>Đã xác nhận</th>
+              <th scope="col" class="num">Tổng thâm niên<br>tính nghỉ phép</th>
+              <th scope="col">Lựa chọn<br>Cách tính thâm niên trong EVN</th></tr>
+          </thead>
+          <tbody id="summary-rows"></tbody>
+        </table>
+      </div>
+      <div class="foot"><span id="summary-result" aria-live="polite"></span><span id="summary-date"></span></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <header class="dialog-head">
+    <div><h2 id="review-title">Chi tiết khai báo thâm niên</h2><p class="help" id="review-date"></p></div>
+    <button type="button" class="btn close" id="close-review" aria-label="Đóng chi tiết">×</button>
+  </header>
+
+  <div class="dialog-content">
+    <dl class="identity">
+      <div><dt>Họ và tên</dt><dd id="review-name"></dd></div>
+      <div><dt>Mã nhân viên</dt><dd id="review-code"></dd></div>
+      <div><dt>Phòng ban</dt><dd id="review-department"></dd></div>
+    </dl>
+    <dl class="compare">
+      <div><dt>Thâm niên ngoài EVN đã xác nhận</dt><dd id="review-official"></dd></div>
+      <div><dt>Tổng thời gian NLĐ khai báo</dt><dd id="review-declared"></dd></div>
+    </dl>
+    <section class="detail-field">
+      <h3>Diễn giải</h3><p id="review-explanation"></p>
+    </section>
+    <section class="detail-field">
+      <h3>Tệp minh chứng</h3>
+      <a class="evidence" id="evidence-link" download hidden></a>
+      <p id="evidence-absent" hidden>Người lao động chưa đính kèm minh chứng.</p>
+      <details class="evidence-preview" id="evidence-preview" hidden>
+        <summary>Xem nội dung minh chứng mẫu</summary>
+        <p id="evidence-text"></p>
+      </details>
+    </section>
+
+    <div class="confirm-box" id="confirm-box" hidden>
+      <p id="confirm-text" role="status"></p>
+    </div>
+  </div>
+
+  <footer class="dialog-actions">
+    <button type="button" class="btn" id="cancel-review">Đóng</button>
+    <button type="button" class="btn primary" id="confirm-review">Xác nhận vào hồ sơ</button>
+  </footer>
+</dialog>
+
+<dialog id="history-dialog" aria-labelledby="history-title">
+  <header class="dialog-head">
+    <div>
+      <h2 id="history-title">Quá trình làm việc</h2>
+      <p class="help" id="history-employee"></p>
+    </div>
+  </header>
+  <div class="dialog-content">
+    <p class="help" id="history-date"></p>
+    <div class="scroll history-scroll" tabindex="0" role="region" aria-label="Bảng quá trình làm việc">
+      <table id="history-table" aria-label="Quá trình làm việc của người lao động">
+        <thead>
+          <tr>
+            <th scope="col">Từ ngày</th><th scope="col">Đến ngày</th>
+            <th scope="col">Nơi làm việc</th><th scope="col">Chức danh</th>
+            <th scope="col" class="num">Tổng thời gian<br>(Năm, Tháng)</th>
+          </tr>
+        </thead>
+        <tbody id="history-rows"></tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="4">Tổng thời gian thâm niên trong EVN theo QTLV</th>
+            <td id="history-total" class="num duration"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <footer class="dialog-actions">
+    <button type="button" class="btn" id="close-history" autofocus>Đóng</button>
+  </footer>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+const employees = [
+  {id:'EVN00124', name:'Nguyễn Minh Anh', department:'Phòng Tổ chức và Nhân sự', joined:'2018-08-01', outside:0, periods:[
+    {start:'2018-08-01', end:null, workplace:'Phòng Tổ chức và Nhân sự', title:'Chuyên viên nhân sự'}
+  ]},
+  {id:'EVN00173', name:'Trần Hoàng Nam', department:'Phòng Kỹ thuật', joined:'2017-09-01', outside:12, periods:[
+    {start:'2017-09-01', end:'2021-03-31', workplace:'Ban Quản lý dự án', title:'Kỹ sư kỹ thuật'},
+    {start:'2021-10-01', end:null, workplace:'Phòng Kỹ thuật', title:'Chuyên viên kỹ thuật'}
+  ]},
+  {id:'EVN00206', name:'Lê Thu Hà', department:'Phòng Kế hoạch', joined:'2021-04-01', outside:0, periods:[
+    {start:'2021-04-01', end:null, workplace:'Phòng Kế hoạch', title:'Chuyên viên kế hoạch'}
+  ]},
+  {id:'EVN00249', name:'Phạm Đức Huy', department:'Phòng Kỹ thuật', joined:'2020-02-01', outside:18, periods:[
+    {start:'2020-02-01', end:'2022-05-31', workplace:'Đội Vận hành', title:'Kỹ sư vận hành'},
+    {start:'2022-09-01', end:null, workplace:'Phòng Kỹ thuật', title:'Kỹ sư kỹ thuật'}
+  ]},
+  {id:'EVN00308', name:'Vũ Ngọc Linh', department:'Phòng Tổ chức và Nhân sự', joined:'2023-07-01', outside:0, periods:[
+    {start:'2023-07-01', end:null, workplace:'Phòng Tổ chức và Nhân sự', title:'Chuyên viên lao động tiền lương'}
+  ]}
+];
+
+let requests = [
+  {id:'EVN00124', sent:'2026-12-01', months:30, explanation:'Công tác 1 năm 8 tháng tại Công ty A và 10 tháng tại Công ty B.', file:'Minh_chung_EVN00124.txt', evidence:'Minh chứng mô phỏng\nĐơn vị A – thời gian công tác 1 năm 8 tháng.\nĐơn vị B – thời gian công tác 10 tháng.'},
+  {id:'EVN00173', sent:'2026-11-30', months:27, explanation:'Kê khai tổng thời gian công tác ngoài EVN là 2 năm 3 tháng, gồm thời gian đã được ghi nhận và phần bổ sung.', file:'Minh_chung_EVN00173.txt', evidence:'Minh chứng mô phỏng\nTổng thời gian công tác ngoài EVN kê khai là 2 năm 3 tháng.'},
+  {id:'EVN00206', sent:'2026-11-28', months:10, explanation:'Công tác 10 tháng tại đơn vị ngoài EVN trước khi vào ngành.'}
+];
+
+const byId = id => document.getElementById(id);
+const review = byId('review-dialog');
+const historyDialog = byId('history-dialog');
+const tabs = [byId('pending-tab'), byId('summary-tab')];
+const days = 86400000;
+const methods = {history:'Theo QTLV', joined:'Theo ngày vào ngành'};
+let asOf = '2026-12-01';
+let activeRequest = null;
+let reviewOrigin = null;
+let historyOrigin = null;
+let evidenceUrl = '';
+let toastTimer;
+
+function formatDuration(months) {
+  return Math.floor(months / 12) + ' năm ' + months % 12 + ' tháng';
+}
+
+function formatDate(iso) {
+  return iso.split('-').reverse().join('/');
+}
+
+function nextDay(iso) {
+  const next = new Date(Date.parse(iso) + days).toISOString();
+  return next.startsWith('+') ? next.slice(2, 13) : next.slice(0, 10);
+}
+
+function wholeMonths(first, endExclusive) {
+  if (endExclusive.length === first.length && first >= endExclusive) return 0;
+  const [startYear, startMonth, startDay] = first.split('-').map(Number);
+  const [endYear, endMonth, endDay] = endExclusive.split('-').map(Number);
+  const endMonthDays = new Date(Date.UTC(endYear, endMonth, 0)).getUTCDate();
+  let result = (endYear - startYear) * 12 + endMonth - startMonth;
+  if (endDay < Math.min(startDay, endMonthDays)) result -= 1;
+  return result;
+}
+
+function workPeriodEnd(end, endExclusive) {
+  return end && (endExclusive.length > end.length || end < endExclusive) ? nextDay(end) : endExclusive;
+}
+
+function monthsFromWorkHistory(periods, endExclusive) {
+  const merged = [];
+  for (const {start, end} of [...periods].sort((a, b) => a.start.localeCompare(b.start))) {
+    const stop = workPeriodEnd(end, endExclusive);
+    if (start.length === stop.length && start >= stop) continue;
+    const last = merged.at(-1);
+    if (last && start <= last[1]) {
+      if (stop.length > last[1].length || (stop.length === last[1].length && stop > last[1])) last[1] = stop;
+    } else {
+      merged.push([start, stop]);
+    }
+  }
+  return merged.reduce((sum, [start, stop]) => sum + wholeMonths(start, stop), 0);
+}
+
+function normalized(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').trim();
+}
+
+function filtered(employee, view) {
+  const query = normalized(byId(view + '-search').value);
+  const department = byId(view + '-department').value;
+  return (!department || employee.department === department) &&
+    normalized(employee.name + ' ' + employee.id).includes(query);
+}
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function identityCell(employee) {
+  const cell = document.createElement('td');
+  cell.append(element('span', employee.name, 'name'), element('span', employee.id, 'code'));
+  return cell;
+}
+
+function emptyRow(columns, message) {
+  const row = document.createElement('tr');
+  const cell = element('td', message, 'empty');
+  cell.colSpan = columns;
+  row.append(cell);
+  return row;
+}
+
+function renderPending() {
+  const shown = requests.filter(request => filtered(employees.find(employee => employee.id === request.id), 'pending'));
+  const rows = shown.map(request => {
+    const employee = employees.find(person => person.id === request.id);
+    const row = document.createElement('tr');
+    const status = document.createElement('td');
+    status.append(element('span', 'Chờ xác nhận', 'badge'));
+    const action = document.createElement('td');
+    const button = element('button', 'Xem và xác nhận', 'btn review');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Xem và xác nhận khai báo của ' + employee.name);
+    button.addEventListener('click', () => openReview(request, employee, button));
+    action.append(button);
+    row.append(identityCell(employee), element('td', employee.department),
+      element('td', formatDuration(request.months), 'num duration'),
+      element('td', formatDate(request.sent), 'duration'), status, action);
+    return row;
+  });
+  byId('pending-rows').replaceChildren(...(rows.length ? rows : [
+    emptyRow(6, requests.length ? 'Không tìm thấy khai báo phù hợp.' : 'Không còn khai báo chờ xác nhận.')
+  ]));
+  byId('pending-count').textContent = requests.length;
+  byId('pending-result').textContent = 'Hiển thị ' + shown.length + ' / ' + requests.length + ' khai báo chờ xác nhận';
+}
+
+function openWorkHistory(employee, endExclusive, totalMonths, trigger) {
+  historyOrigin = trigger;
+  byId('history-employee').textContent = employee.name + ' · ' + employee.id + ' · ' + employee.department;
+  byId('history-date').textContent = 'Thời gian được tính đến ngày ' + formatDate(asOf) + '.';
+  const rows = [...employee.periods].sort((a, b) => a.start.localeCompare(b.start)).map(period => {
+    const row = document.createElement('tr');
+    const months = wholeMonths(period.start, workPeriodEnd(period.end, endExclusive));
+    row.append(
+      element('td', formatDate(period.start), 'duration'),
+      element('td', period.end ? formatDate(period.end) : 'Đang công tác', 'duration'),
+      element('td', period.workplace),
+      element('td', period.title),
+      element('td', formatDuration(months), 'num duration')
+    );
+    return row;
+  });
+  byId('history-rows').replaceChildren(...(rows.length ? rows : [emptyRow(5, 'Chưa có quá trình làm việc.')]));
+  byId('history-total').textContent = formatDuration(totalMonths);
+  historyDialog.showModal();
+}
+
+byId('close-history').addEventListener('click', () => historyDialog.close());
+historyDialog.addEventListener('close', () => {
+  const returnTarget = historyOrigin?.isConnected ? historyOrigin : byId('summary-tab');
+  returnTarget.focus({preventScroll:true});
+  historyOrigin = null;
+});
+
+function summaryData(endExclusive) {
+  return employees.filter(employee => filtered(employee, 'summary'))
+    .sort((first, second) => first.department.localeCompare(second.department, 'vi'))
+    .map(employee => ({
+      employee,
+      history:monthsFromWorkHistory(employee.periods, endExclusive),
+      joined:wholeMonths(employee.joined, endExclusive)
+    }));
+}
+
+function totalSeniority(employee, history, joined) {
+  return (employee.method === 'joined' ? joined : history) + employee.outside;
+}
+
+function renderSummary() {
+  const endExclusive = nextDay(asOf);
+  const shown = summaryData(endExclusive);
+  const rows = shown.map(({employee, history, joined}) => {
+    const row = document.createElement('tr');
+    const total = element('td', '', 'num duration total');
+    const method = element('td', '', 'method');
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Cách tính thâm niên trong EVN của ' + employee.name);
+    select.append(new Option(methods.history, 'history'), new Option(methods.joined, 'joined'));
+    select.value = employee.method || 'history';
+
+    function updateTotal() {
+      total.textContent = formatDuration(totalSeniority(employee, history, joined));
+    }
+
+    select.addEventListener('change', () => {
+      employee.method = select.value;
+      updateTotal();
+      notify('Đã cập nhật tổng thâm niên tính nghỉ phép của ' + employee.name + '.');
+    });
+    method.append(select);
+    updateTotal();
+
+    const workHistory = element('td', '', 'num');
+    const viewHistory = element('button', 'Xem', 'history-link');
+    viewHistory.type = 'button';
+    viewHistory.setAttribute('aria-label', 'Xem quá trình làm việc của ' + employee.name);
+    viewHistory.setAttribute('aria-haspopup', 'dialog');
+    viewHistory.addEventListener('click', () => openWorkHistory(employee, endExclusive, history, viewHistory));
+    workHistory.append(viewHistory);
+
+    row.append(identityCell(employee), element('td', employee.department),
+      element('td', formatDate(employee.joined), 'num duration'), workHistory,
+      element('td', formatDuration(history), 'num duration'),
+      element('td', formatDuration(joined), 'num duration'),
+      element('td', formatDuration(employee.outside), 'num duration'), total, method);
+    return row;
+  });
+  byId('summary-rows').replaceChildren(...(rows.length ? rows : [
+    emptyRow(9, 'Không tìm thấy người lao động phù hợp.')
+  ]));
+  byId('summary-result').textContent = 'Hiển thị ' + shown.length + ' / ' + employees.length + ' người lao động đang làm việc';
+  byId('summary-date').textContent = 'Tính đến ngày ' + formatDate(asOf);
+  byId('export-summary').disabled = !shown.length;
+}
+
+function xlsxArchive(files) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+
+  for (const [path, text] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = encoder.encode(text);
+    let checksum = 0xffffffff;
+    for (const byte of data) {
+      checksum ^= byte;
+      for (let bit = 0; bit < 8; bit++) {
+        checksum = (checksum >>> 1) ^ (0xedb88320 & -(checksum & 1));
+      }
+    }
+    checksum ^= 0xffffffff;
+
+    // ZIP stores each entry with a local header and a central directory record.
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(12, 33, true);
+    local.setUint32(14, checksum, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    chunks.push(local.buffer, name, data);
+
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    central.setUint16(6, 20, true);
+    central.setUint16(14, 33, true);
+    central.setUint32(16, checksum, true);
+    central.setUint32(20, data.length, true);
+    central.setUint32(24, data.length, true);
+    central.setUint16(28, name.length, true);
+    central.setUint32(42, offset, true);
+    directory.push(central.buffer, name);
+
+    offset += local.byteLength + name.length + data.length;
+    directorySize += central.byteLength + name.length;
+  }
+
+  const footer = new DataView(new ArrayBuffer(22));
+  footer.setUint32(0, 0x06054b50, true);
+  footer.setUint16(8, directory.length / 2, true);
+  footer.setUint16(10, directory.length / 2, true);
+  footer.setUint32(12, directorySize, true);
+  footer.setUint32(16, offset, true);
+  return new Blob([...chunks, ...directory, footer.buffer], {
+    type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+}
+
+function seniorityWorkbook(rows) {
+  const sheetNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const packageRelationships = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const officeRelationships = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8"?>';
+  const xmlText = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const sheetRows = rows.map((row, index) => {
+    const rowNumber = index + 1;
+    const cells = row.map((value, column) => {
+      const address = String.fromCharCode(65 + column) + rowNumber;
+      return '<c r="' + address + '" t="inlineStr"><is><t xml:space="preserve">' +
+        xmlText(value) + '</t></is></c>';
+    }).join('');
+    return '<row r="' + rowNumber + '">' + cells + '</row>';
+  }).join('');
+  const columnWidths = [16, 27, 29, 18, 50, 46, 39, 34, 38];
+  const columns = columnWidths.map((width, index) =>
+    '<col min="' + (index + 1) + '" max="' + (index + 1) + '" width="' + width + '" customWidth="1"/>'
+  ).join('');
+
+  return xlsxArchive({
+    '[Content_Types].xml':xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '</Types>',
+    '_rels/.rels':xmlHeader + '<Relationships xmlns="' + packageRelationships + '">' +
+      '<Relationship Id="rId1" Type="' + officeRelationships + '/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>',
+    'xl/workbook.xml':xmlHeader + '<workbook xmlns="' + sheetNamespace + '" xmlns:r="' + officeRelationships + '">' +
+      '<sheets><sheet name="Tổng hợp thâm niên" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':xmlHeader + '<Relationships xmlns="' + packageRelationships + '">' +
+      '<Relationship Id="rId1" Type="' + officeRelationships + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '</Relationships>',
+    'xl/worksheets/sheet1.xml':xmlHeader + '<worksheet xmlns="' + sheetNamespace + '"><cols>' +
+      columns + '</cols><sheetData>' + sheetRows + '</sheetData></worksheet>'
+  });
+}
+
+function exportSummary() {
+  const shown = summaryData(nextDay(asOf));
+  if (!shown.length) return;
+
+  const rows = [
+    ['Tính đến ngày', formatDate(asOf)],
+    ['Mã nhân viên', 'Họ và tên', 'Phòng ban', 'Ngày vào ngành',
+      'Thâm niên trong EVN theo quá trình làm việc', 'Thâm niên trong EVN theo ngày vào ngành',
+      'Thâm niên ngoài EVN đã xác nhận', 'Tổng thâm niên tính nghỉ phép', 'Cách tính thâm niên trong EVN'],
+    ...shown.map(({employee, history, joined}) => [
+      employee.id, employee.name, employee.department, formatDate(employee.joined),
+      formatDuration(history), formatDuration(joined), formatDuration(employee.outside),
+      formatDuration(totalSeniority(employee, history, joined)),
+      methods[employee.method || 'history']
+    ])
+  ];
+
+  const url = URL.createObjectURL(seniorityWorkbook(rows));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Tong_hop_tham_nien_nghi_phep_' + asOf + '.xlsx';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function setActiveTab(tab) {
+  for (const candidate of tabs) {
+    const selected = candidate === tab;
+    candidate.setAttribute('aria-selected', String(selected));
+    candidate.tabIndex = selected ? 0 : -1;
+    byId(candidate.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => setActiveTab(tab));
+  tab.addEventListener('keydown', event => {
+    const indexByKey = {ArrowLeft:1-index, ArrowRight:1-index, Home:0, End:1};
+    if (!Object.hasOwn(indexByKey, event.key)) return;
+    event.preventDefault();
+    const next = tabs[indexByKey[event.key]];
+    setActiveTab(next);
+    next.focus();
+  });
+}
+
+function updateDate(iso) {
+  asOf = iso;
+  byId('as-of').value = formatDate(iso);
+  byId('date-picker').value = iso;
+  byId('as-of').removeAttribute('aria-invalid');
+  byId('date-error').hidden = true;
+  renderSummary();
+}
+
+function applyTypedDate() {
+  const typed = byId('as-of');
+  const match = typed.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const iso = match ? match[3] + '-' + match[2] + '-' + match[1] : '';
+  const parsed = Date.parse(iso);
+  if (!match || match[3] === '0000' || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0,10) !== iso) {
+    typed.setAttribute('aria-invalid', 'true');
+    byId('date-error').hidden = false;
+    return;
+  }
+  updateDate(iso);
+}
+
+byId('as-of').addEventListener('change', applyTypedDate);
+byId('as-of').addEventListener('keydown', event => {
+  if (event.key === 'Enter') applyTypedDate();
+});
+byId('date-picker').addEventListener('change', event => {
+  if (event.target.value && event.target.validity.valid) updateDate(event.target.value);
+});
+
+function notify(message) {
+  const toast = byId('toast');
+  toast.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.textContent = ''; }, 4500);
+}
+
+function openReview(request, employee, trigger) {
+  activeRequest = {request, employee};
+  reviewOrigin = trigger;
+  byId('review-date').textContent = 'Ngày gửi ' + formatDate(request.sent);
+  byId('review-name').textContent = employee.name;
+  byId('review-code').textContent = employee.id;
+  byId('review-department').textContent = employee.department;
+  byId('review-official').textContent = formatDuration(employee.outside);
+  byId('review-declared').textContent = formatDuration(request.months);
+  byId('review-explanation').textContent = request.explanation || 'Người lao động chưa nhập diễn giải.';
+  const link = byId('evidence-link');
+  const preview = byId('evidence-preview');
+  link.hidden = !request.file;
+  preview.hidden = !request.file;
+  preview.open = false;
+  byId('evidence-absent').hidden = Boolean(request.file);
+  if (request.file) {
+    evidenceUrl = URL.createObjectURL(new Blob([request.evidence], {type:'text/plain;charset=utf-8'}));
+    link.href = evidenceUrl;
+    link.download = request.file;
+    link.textContent = request.file;
+    byId('evidence-text').textContent = request.evidence;
+  }
+  byId('confirm-box').hidden = true;
+  byId('cancel-review').textContent = 'Đóng';
+  byId('confirm-review').textContent = 'Xác nhận vào hồ sơ';
+  review.showModal();
+  byId('close-review').focus();
+}
+
+function closeOrCancel() {
+  if (byId('confirm-box').hidden) {
+    review.close();
+    return;
+  }
+  byId('confirm-box').hidden = true;
+  byId('cancel-review').textContent = 'Đóng';
+  byId('confirm-review').textContent = 'Xác nhận vào hồ sơ';
+  byId('confirm-review').focus();
+}
+
+byId('close-review').addEventListener('click', () => review.close());
+byId('cancel-review').addEventListener('click', closeOrCancel);
+byId('confirm-review').addEventListener('click', () => {
+  if (!activeRequest) return;
+  const {request, employee} = activeRequest;
+  const box = byId('confirm-box');
+  if (box.hidden) {
+    byId('confirm-text').textContent = 'Ghi nhận ' + formatDuration(request.months) +
+      ' là tổng thâm niên ngoài EVN trong hồ sơ của ' + employee.name + '?';
+    box.hidden = false;
+    byId('cancel-review').textContent = 'Quay lại';
+    byId('confirm-review').textContent = 'Đồng ý xác nhận';
+    byId('cancel-review').focus();
+    return;
+  }
+  employee.outside = request.months;
+  requests = requests.filter(item => item !== request);
+  renderPending();
+  renderSummary();
+  review.close();
+  notify('Đã xác nhận thâm niên ngoài EVN cho ' + employee.name + ' trong dữ liệu mẫu.');
+});
+
+review.addEventListener('close', () => {
+  if (evidenceUrl) {
+    URL.revokeObjectURL(evidenceUrl);
+    evidenceUrl = '';
+    byId('evidence-link').removeAttribute('href');
+  }
+  if (reviewOrigin?.isConnected) reviewOrigin.focus();
+  else byId('pending-tab').focus();
+  reviewOrigin = null;
+  activeRequest = null;
+});
+
+const departments = [...new Set(employees.map(employee => employee.department))];
+for (const [view, render] of [['pending',renderPending],['summary',renderSummary]]) {
+  const select = byId(view + '-department');
+  for (const department of departments) select.append(new Option(department, department));
+  select.addEventListener('change', render);
+  byId(view + '-search').addEventListener('input', render);
+}
+byId('export-summary').addEventListener('click', exportSummary);
+renderPending();
+renderSummary();
+</script>
+</body>
+</html>
