@@ -33,11 +33,6 @@ h2{font-size:17px;line-height:1.35}
 .status{display:inline-flex;gap:6px;align-items:center;background:#edf1f6;color:#425574;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650;white-space:nowrap}
 .status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .status.pending{color:#82520b;background:#fff0ce}
-.status.returned{color:#a32635;background:#fdebef}
-.status.confirmed{color:#196144;background:#e4f5ec}
-.notice.returned{background:#fff0f2;color:#872b3b}
-.notice.confirmed{background:#e8f6ee;color:#195940}
-.return-note{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .form-content{display:grid;gap:17px;padding:21px 23px 23px}
 fieldset{padding:0;margin:0;border:0;min-width:0;display:grid;gap:17px}
 legend{padding:0;margin-bottom:9px}
@@ -125,15 +120,9 @@ dialog .buttons{justify-content:end;margin-top:19px}
         <h2 id="form-title">Thông tin khai báo</h2>
         <span class="status" id="status" aria-live="polite">Chưa gửi</span>
       </div>
-      <form id="declaration">
+      <form id="declaration" autocomplete="off">
         <div class="form-content">
-          <p class="notice" id="pending" hidden>Thông tin đã được gửi đến TCNS (vai trò Quản lý hồ sơ). Thời gian khai báo sẽ được cập nhật vào hồ sơ chính thức sau khi TCNS xác nhận.</p>
-          <div class="notice returned" id="returned" hidden>
-            <strong>Lý do TCNS trả lại</strong>
-            <p id="return-reason" class="return-note"></p>
-            <p class="hint">Cập nhật thông tin theo lý do trên rồi chọn Gửi lại.</p>
-          </div>
-          <p class="notice confirmed" id="confirmed" hidden>TCNS đã xác nhận thâm niên ngoài EVN vào hồ sơ chính thức.</p>
+          <p class="notice" id="pending" hidden>Bản xem thử đã chuyển hồ sơ sang trạng thái chờ TCNS xác nhận.</p>
           <fieldset id="fields">
             <legend>Tổng thời gian thâm niên ngoài EVN <span class="required" aria-hidden="true">*</span></legend>
             <div>
@@ -224,64 +213,6 @@ dialog .buttons{justify-content:end;margin-top:19px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-// The two HTML prototypes exchange requests when served from the same origin.
-const workflowChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hrms3-seniority') : null;
-let workflowDatabase;
-
-function openWorkflow() {
-  workflowDatabase ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('hrms3-seniority', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('requests', {keyPath:'id'});
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-  return workflowDatabase;
-}
-
-async function readWorkflow(id) {
-  const database = await openWorkflow();
-  return new Promise((resolve, reject) => {
-    const store = database.transaction('requests').objectStore('requests');
-    const request = id ? store.get(id) : store.getAll();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function writeWorkflow(record, expectedRevision) {
-  const database = await openWorkflow();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('requests', 'readwrite');
-    const store = transaction.objectStore('requests');
-    const existing = store.get(record.id);
-    const saved = {...record, revision:expectedRevision + 1};
-    let conflict = false;
-    existing.onsuccess = () => {
-      if ((existing.result?.revision || 0) !== expectedRevision) {
-        conflict = true;
-        transaction.abort();
-        return;
-      }
-      store.put(saved);
-    };
-    transaction.oncomplete = () => {
-      resolve(saved);
-      workflowChannel?.postMessage(record.id);
-    };
-    transaction.onabort = () => {
-      if (conflict) resolve(null);
-      else reject(transaction.error);
-    };
-  });
-}
-
-function workflowDate() {
-  const now = new Date();
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0')].join('-');
-}
-
-const employeeId = 'EVN00124';
 const form = document.getElementById('declaration');
 const years = document.getElementById('years');
 const months = document.getElementById('months');
@@ -298,15 +229,14 @@ const restoreDraft = document.getElementById('restore-draft');
 let selectedFile = null;
 let fileUrl = '';
 let draft = null;
-let currentRequest;
-let savingRequest = false;
+let submitted = false;
 let toastTimer;
 
 function updateDraftStatus() {
   const matchesDraft = draft && draft.years === years.value && draft.months === months.value &&
     draft.details === details.value && draft.file === selectedFile;
   restoreDraft.hidden = !draft || matchesDraft;
-  if (!currentRequest) {
+  if (!submitted) {
     statusLabel.textContent = matchesDraft ? 'Đã lưu nháp' : draft ? 'Có thay đổi chưa lưu' : 'Chưa gửi';
   }
 }
@@ -374,12 +304,7 @@ restoreDraft.addEventListener('click', () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (savingRequest || (currentRequest && currentRequest.state !== 'returned')) return;
-  const resending = currentRequest?.state === 'returned';
-  document.getElementById('dialog-title').textContent = resending
-    ? 'Gửi lại thông tin để TCNS xác nhận'
-    : 'Gửi thông tin để TCNS xác nhận';
-  document.getElementById('confirm-send').textContent = resending ? 'Gửi lại' : 'Gửi xác nhận';
+  if (submitted) return;
   if (years.valueAsNumber === 0 && months.valueAsNumber === 0) {
     showDurationError('Nhập tổng thời gian lớn hơn 0 tháng.');
     months.focus();
@@ -391,91 +316,23 @@ form.addEventListener('submit', (event) => {
   dialog.showModal();
 });
 
-function formatSeniority(value) {
-  return Math.floor(value / 12) + ' năm ' + value % 12 + ' tháng';
-}
-
-function applyRequest(record) {
-  if (!record || record.revision <= (currentRequest?.revision || 0)) return;
-  currentRequest = record;
-  draft = null;
-  years.value = Math.floor(record.months / 12);
-  months.value = record.months % 12;
-  details.value = record.explanation;
-  evidence.value = '';
-  displayFile(record.attachment || null);
-  showDurationError('');
-
-  const returned = record.state === 'returned';
-  const confirmed = record.state === 'confirmed';
-  const labels = {pending:'Chờ TCNS xác nhận', returned:'Trả lại', confirmed:'Đã xác nhận'};
-  statusLabel.textContent = labels[record.state];
-  statusLabel.className = 'status ' + record.state;
-  document.getElementById('pending').hidden = record.state !== 'pending';
-  document.getElementById('returned').hidden = !returned;
-  document.getElementById('return-reason').textContent = returned ? record.returnReason : '';
-  document.getElementById('confirmed').hidden = !confirmed;
-  document.getElementById('fields').disabled = !returned;
-  document.getElementById('remove').hidden = !returned;
-  document.getElementById('picker').hidden = !returned;
-  document.getElementById('no-file').hidden = returned || Boolean(selectedFile);
-  document.getElementById('actions').hidden = !returned;
-  document.getElementById('send-request').textContent = returned ? 'Gửi lại' : 'Gửi xác nhận';
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue !== 'send' || submitted) return;
+  submitted = true;
+  statusLabel.textContent = 'Chờ TCNS xác nhận';
+  statusLabel.className = 'status pending';
+  document.getElementById('pending').hidden = false;
+  document.getElementById('fields').disabled = true;
+  document.getElementById('remove').hidden = true;
+  document.getElementById('picker').hidden = true;
+  document.getElementById('no-file').hidden = Boolean(selectedFile);
+  document.getElementById('actions').hidden = true;
   document.getElementById('step-input').removeAttribute('aria-current');
-  document.getElementById('step-review').removeAttribute('aria-current');
-  document.getElementById('step-correct').removeAttribute('aria-current');
-  document.getElementById(returned ? 'step-correct' : 'step-review').setAttribute('aria-current', 'step');
-  const official = confirmed ? record.months : 0;
-  document.getElementById('official-outside').textContent = formatSeniority(official);
-  document.getElementById('official-total').textContent = formatSeniority(100 + official);
-}
-
-async function refreshRequest() {
-  try {
-    applyRequest(await readWorkflow(employeeId));
-  } catch {
-    showToast('Không mở được dữ liệu mô phỏng. Hãy mở hai file qua cùng địa chỉ máy chủ.');
-  }
-}
-
-dialog.addEventListener('close', async () => {
-  if (dialog.returnValue !== 'send' || savingRequest || (currentRequest && currentRequest.state !== 'returned')) return;
-  const resending = currentRequest?.state === 'returned';
-  savingRequest = true;
-  const sendButton = document.getElementById('send-request');
-  sendButton.disabled = true;
-  try {
-    const saved = await writeWorkflow({
-      id:employeeId,
-      state:'pending',
-      months:years.valueAsNumber * 12 + months.valueAsNumber,
-      explanation:details.value.trim(),
-      attachment:selectedFile,
-      sent:workflowDate(),
-      resubmitted:resending
-    }, currentRequest?.revision || 0);
-    if (!saved) {
-      await refreshRequest();
-      showToast('Trạng thái hồ sơ đã thay đổi. Vui lòng kiểm tra lại trước khi gửi.');
-      return;
-    }
-    applyRequest(saved);
-    statusLabel.tabIndex = -1;
-    statusLabel.focus();
-    showToast(resending ? 'Đã gửi lại hồ sơ cho TCNS.' : 'Đã gửi hồ sơ cho TCNS.');
-  } catch {
-    showToast('Chưa gửi được hồ sơ. Vui lòng thử lại.');
-  } finally {
-    savingRequest = false;
-    sendButton.disabled = false;
-  }
+  document.getElementById('step-review').setAttribute('aria-current', 'step');
+  statusLabel.tabIndex = -1;
+  statusLabel.focus();
+  showToast('Đã mô phỏng gửi hồ sơ trong phiên xem thử.');
 });
-
-workflowChannel?.addEventListener('message', event => {
-  if (event.data === employeeId) refreshRequest();
-});
-window.addEventListener('focus', refreshRequest);
-refreshRequest();
 </script>
 </body>
 </html>
