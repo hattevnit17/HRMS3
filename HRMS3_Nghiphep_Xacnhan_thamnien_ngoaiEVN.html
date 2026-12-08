@@ -116,6 +116,14 @@ dialog::backdrop { background:#13274499 }
 .evidence-preview p { white-space:pre-wrap; margin-top:7px; padding:8px 10px; background:#f5f7fb; border-radius:6px }
 .confirm-box { margin-top:14px; border:1px solid #cddff8; background:#eef5ff; padding:10px 12px; border-radius:8px }
 .confirm-box p { color:#2c4978; line-height:1.5 }
+.btn.return { color:#9d2937; border-color:#dfb7bd }
+.btn.return:hover { background:#fff0f2 }
+.return-editor { margin-top:15px; border:1px solid #e7c2c8; background:#fff5f6; padding:12px; border-radius:8px }
+.return-editor label { display:block; color:#762b36; font-weight:700 }
+.return-editor textarea { display:block; margin-top:7px; width:100%; min-height:88px; resize:vertical; padding:9px; border:1px solid #ba8591; border-radius:6px; font:inherit; color:var(--ink) }
+.return-editor textarea:focus-visible { outline:3px solid #578cf0; outline-offset:2px }
+.return-editor .error { margin:6px 0 0 }
+#review-error { margin:10px 0 0 }
 .toast { position:fixed; bottom:20px; right:20px; max-width:calc(100vw - 40px); background:#16365f; color:#fff; border-radius:8px; box-shadow:0 8px 25px #17305238; padding:11px 14px; line-height:1.4 }
 .toast:empty { padding:0; box-shadow:none }
 @media(max-width:720px) {
@@ -164,7 +172,7 @@ dialog::backdrop { background:#13274499 }
       <div class="panel-head">
         <div>
           <h2>Danh sách người lao động chờ xác nhận</h2>
-          <p class="help">Mở từng khai báo để đối chiếu thời gian, diễn giải và tệp minh chứng.</p>
+          <p class="help">Mở từng khai báo để đối chiếu thông tin, xác nhận vào hồ sơ hoặc trả lại kèm lý do.</p>
         </div>
       </div>
 
@@ -274,10 +282,18 @@ dialog::backdrop { background:#13274499 }
     <div class="confirm-box" id="confirm-box" hidden>
       <p id="confirm-text" role="status"></p>
     </div>
+    <div class="return-editor" id="return-editor" hidden>
+      <label for="return-reason">Lý do trả lại <span aria-hidden="true">*</span></label>
+      <textarea id="return-reason" required aria-describedby="return-reason-hint return-reason-error" placeholder="Nhập nội dung người lao động cần cập nhật hoặc bổ sung."></textarea>
+      <p id="return-reason-hint" class="help">Người lao động sẽ thấy lý do này khi mở lại hồ sơ.</p>
+      <p id="return-reason-error" class="error" role="alert" hidden>Vui lòng nhập lý do trả lại.</p>
+    </div>
+    <p id="review-error" class="error" role="alert" hidden></p>
   </div>
 
   <footer class="dialog-actions">
     <button type="button" class="btn" id="cancel-review">Đóng</button>
+    <button type="button" class="btn return" id="return-review">Trả lại</button>
     <button type="button" class="btn primary" id="confirm-review">Xác nhận vào hồ sơ</button>
   </footer>
 </dialog>
@@ -340,12 +356,71 @@ const employees = [
   ]}
 ];
 
-let requests = [
+const demoRequests = [
   {id:'EVN00124', sent:'2026-12-01', months:30, explanation:'Công tác 1 năm 8 tháng tại Công ty A và 10 tháng tại Công ty B.', file:'Minh_chung_EVN00124.txt', evidence:'Minh chứng mô phỏng\nĐơn vị A – thời gian công tác 1 năm 8 tháng.\nĐơn vị B – thời gian công tác 10 tháng.'},
   {id:'EVN00173', sent:'2026-11-30', months:27, explanation:'Kê khai tổng thời gian công tác ngoài EVN là 2 năm 3 tháng, gồm thời gian đã được ghi nhận và phần bổ sung.', file:'Minh_chung_EVN00173.txt', evidence:'Minh chứng mô phỏng\nTổng thời gian công tác ngoài EVN kê khai là 2 năm 3 tháng.'},
   {id:'EVN00206', sent:'2026-11-28', months:10, explanation:'Công tác 10 tháng tại đơn vị ngoài EVN trước khi vào ngành.'}
 ];
 
+// The two HTML prototypes exchange requests when served from the same origin.
+const workflowChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hrms3-seniority') : null;
+let workflowDatabase;
+
+function openWorkflow() {
+  workflowDatabase ??= new Promise((resolve, reject) => {
+    const request = indexedDB.open('hrms3-seniority', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('requests', {keyPath:'id'});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  return workflowDatabase;
+}
+
+async function readWorkflow(id) {
+  const database = await openWorkflow();
+  return new Promise((resolve, reject) => {
+    const store = database.transaction('requests').objectStore('requests');
+    const request = id ? store.get(id) : store.getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function writeWorkflow(record, expectedRevision) {
+  const database = await openWorkflow();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('requests', 'readwrite');
+    const store = transaction.objectStore('requests');
+    const existing = store.get(record.id);
+    const saved = {...record, revision:expectedRevision + 1};
+    let conflict = false;
+    existing.onsuccess = () => {
+      if ((existing.result?.revision || 0) !== expectedRevision) {
+        conflict = true;
+        transaction.abort();
+        return;
+      }
+      store.put(saved);
+    };
+    transaction.oncomplete = () => {
+      resolve(saved);
+      workflowChannel?.postMessage(record.id);
+    };
+    transaction.onabort = () => {
+      if (conflict) resolve(null);
+      else reject(transaction.error);
+    };
+  });
+}
+
+function workflowDate() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')].join('-');
+}
+
+let requests = demoRequests;
+let workflowRevision = '';
 const byId = id => document.getElementById(id);
 const review = byId('review-dialog');
 const historyDialog = byId('history-dialog');
@@ -354,6 +429,7 @@ const days = 86400000;
 const methods = {history:'Theo QTLV', joined:'Theo ngày vào ngành'};
 let asOf = '2026-12-01';
 let activeRequest = null;
+let savingReview = false;
 let reviewOrigin = null;
 let historyOrigin = null;
 let evidenceUrl = '';
@@ -440,10 +516,11 @@ function renderPending() {
     const row = document.createElement('tr');
     const status = document.createElement('td');
     status.append(element('span', 'Chờ xác nhận', 'badge'));
+    if (request.resubmitted) status.append(element('small', 'Đã gửi lại', 'code'));
     const action = document.createElement('td');
-    const button = element('button', 'Xem và xác nhận', 'btn review');
+    const button = element('button', 'Xem và xử lý', 'btn review');
     button.type = 'button';
-    button.setAttribute('aria-label', 'Xem và xác nhận khai báo của ' + employee.name);
+    button.setAttribute('aria-label', 'Xem và xử lý khai báo của ' + employee.name);
     button.addEventListener('click', () => openReview(request, employee, button));
     action.append(button);
     row.append(identityCell(employee), element('td', employee.department),
@@ -729,6 +806,44 @@ function notify(message) {
   toastTimer = setTimeout(() => { toast.textContent = ''; }, 4500);
 }
 
+async function refreshRequests() {
+  try {
+    const records = new Map((await readWorkflow()).map(record => [record.id, record]));
+    const revision = [...records.values()].map(record => record.id + ':' + record.revision).join(',');
+    if (revision === workflowRevision) return;
+    workflowRevision = revision;
+    requests = demoRequests.filter(request => !records.has(request.id));
+    for (const employee of employees) {
+      const record = records.get(employee.id);
+      if (record?.state === 'pending') requests.push(record);
+      if (record?.state === 'confirmed') employee.outside = record.months;
+    }
+    renderPending();
+    renderSummary();
+  } catch {
+    notify('Không mở được dữ liệu mô phỏng. Hãy mở hai file qua cùng địa chỉ máy chủ.');
+  }
+}
+
+function setReviewMode(mode) {
+  byId('confirm-box').hidden = mode !== 'confirm';
+  byId('return-editor').hidden = mode !== 'return';
+  byId('confirm-review').hidden = mode === 'return';
+  byId('return-review').hidden = mode === 'confirm';
+  byId('cancel-review').textContent = mode === 'review' ? 'Đóng' : 'Quay lại';
+  byId('confirm-review').textContent = mode === 'confirm' ? 'Đồng ý xác nhận' : 'Xác nhận vào hồ sơ';
+  byId('return-review').textContent = mode === 'return' ? 'Xác nhận trả lại' : 'Trả lại';
+  byId('review-error').hidden = true;
+  byId('return-reason-error').hidden = true;
+  byId('return-reason').removeAttribute('aria-invalid');
+}
+
+function requestAttachment(request) {
+  return request.attachment || (request.file
+    ? new File([request.evidence], request.file, {type:'text/plain;charset=utf-8'})
+    : null);
+}
+
 function openReview(request, employee, trigger) {
   activeRequest = {request, employee};
   reviewOrigin = trigger;
@@ -741,56 +856,112 @@ function openReview(request, employee, trigger) {
   byId('review-explanation').textContent = request.explanation || 'Người lao động chưa nhập diễn giải.';
   const link = byId('evidence-link');
   const preview = byId('evidence-preview');
-  link.hidden = !request.file;
-  preview.hidden = !request.file;
+  const attachment = requestAttachment(request);
+  link.hidden = !attachment;
+  preview.hidden = !request.evidence;
   preview.open = false;
-  byId('evidence-absent').hidden = Boolean(request.file);
-  if (request.file) {
-    evidenceUrl = URL.createObjectURL(new Blob([request.evidence], {type:'text/plain;charset=utf-8'}));
+  byId('evidence-absent').hidden = Boolean(attachment);
+  if (attachment) {
+    evidenceUrl = URL.createObjectURL(attachment);
     link.href = evidenceUrl;
-    link.download = request.file;
-    link.textContent = request.file;
-    byId('evidence-text').textContent = request.evidence;
+    link.download = attachment.name;
+    link.textContent = attachment.name;
+    byId('evidence-text').textContent = request.evidence || '';
   }
-  byId('confirm-box').hidden = true;
-  byId('cancel-review').textContent = 'Đóng';
-  byId('confirm-review').textContent = 'Xác nhận vào hồ sơ';
+  byId('return-reason').value = '';
+  setReviewMode('review');
   review.showModal();
   byId('close-review').focus();
 }
 
 function closeOrCancel() {
-  if (byId('confirm-box').hidden) {
+  if (savingReview) return;
+  const returning = !byId('return-editor').hidden;
+  if (!returning && byId('confirm-box').hidden) {
     review.close();
     return;
   }
-  byId('confirm-box').hidden = true;
-  byId('cancel-review').textContent = 'Đóng';
-  byId('confirm-review').textContent = 'Xác nhận vào hồ sơ';
-  byId('confirm-review').focus();
+  setReviewMode('review');
+  byId(returning ? 'return-review' : 'confirm-review').focus();
+}
+
+async function completeReview(state, reason) {
+  if (!activeRequest || savingReview) return;
+  const {request, employee} = activeRequest;
+  const actions = ['close-review', 'cancel-review', 'confirm-review', 'return-review', 'return-reason'];
+  savingReview = true;
+  for (const id of actions) byId(id).disabled = true;
+  byId('review-error').hidden = true;
+  try {
+    const saved = await writeWorkflow({
+      id:request.id,
+      sent:request.sent,
+      months:request.months,
+      explanation:request.explanation,
+      attachment:requestAttachment(request),
+      state,
+      returnReason:reason
+    }, request.revision || 0);
+    await refreshRequests();
+    if (!saved) {
+      review.close();
+      notify('Hồ sơ đã thay đổi. Vui lòng kiểm tra lại danh sách.');
+      return;
+    }
+    review.close();
+    notify(state === 'returned'
+      ? 'Đã trả lại hồ sơ cho ' + employee.name + '.'
+      : 'Đã xác nhận thâm niên ngoài EVN cho ' + employee.name + ' trong dữ liệu mẫu.');
+  } catch {
+    const error = byId('review-error');
+    error.textContent = 'Chưa lưu được kết quả xử lý. Vui lòng thử lại.';
+    error.hidden = false;
+  } finally {
+    savingReview = false;
+    for (const id of actions) byId(id).disabled = false;
+  }
 }
 
 byId('close-review').addEventListener('click', () => review.close());
+review.addEventListener('cancel', event => {
+  if (savingReview) event.preventDefault();
+});
 byId('cancel-review').addEventListener('click', closeOrCancel);
 byId('confirm-review').addEventListener('click', () => {
-  if (!activeRequest) return;
+  if (!activeRequest || savingReview) return;
   const {request, employee} = activeRequest;
-  const box = byId('confirm-box');
-  if (box.hidden) {
+  if (byId('confirm-box').hidden) {
     byId('confirm-text').textContent = 'Ghi nhận ' + formatDuration(request.months) +
       ' là tổng thâm niên ngoài EVN trong hồ sơ của ' + employee.name + '?';
-    box.hidden = false;
-    byId('cancel-review').textContent = 'Quay lại';
-    byId('confirm-review').textContent = 'Đồng ý xác nhận';
+    setReviewMode('confirm');
     byId('cancel-review').focus();
     return;
   }
-  employee.outside = request.months;
-  requests = requests.filter(item => item !== request);
-  renderPending();
-  renderSummary();
-  review.close();
-  notify('Đã xác nhận thâm niên ngoài EVN cho ' + employee.name + ' trong dữ liệu mẫu.');
+  completeReview('confirmed', '');
+});
+
+const reasonField = byId('return-reason');
+reasonField.addEventListener('input', () => {
+  if (reasonField.value.trim()) {
+    byId('return-reason-error').hidden = true;
+    reasonField.removeAttribute('aria-invalid');
+  }
+});
+byId('return-review').addEventListener('click', () => {
+  if (!activeRequest || savingReview) return;
+  if (byId('return-editor').hidden) {
+    setReviewMode('return');
+    reasonField.focus();
+    return;
+  }
+  const reason = reasonField.value.trim();
+  if (!reason) {
+    reasonField.setAttribute('aria-invalid', 'true');
+    byId('return-reason-error').hidden = false;
+    reasonField.focus();
+    return;
+  }
+  completeReview('returned', reason);
 });
 
 review.addEventListener('close', () => {
@@ -815,6 +986,9 @@ for (const [view, render] of [['pending',renderPending],['summary',renderSummary
 byId('export-summary').addEventListener('click', exportSummary);
 renderPending();
 renderSummary();
+workflowChannel?.addEventListener('message', refreshRequests);
+window.addEventListener('focus', refreshRequests);
+refreshRequests();
 </script>
 </body>
 </html>
